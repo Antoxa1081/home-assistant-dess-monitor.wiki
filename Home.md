@@ -13,6 +13,7 @@ This page walks you through installing and configuring the **dess-monitor** Home
 5. [Recommended profiles](#5-recommended-profiles)
 6. [Migrating from v0.3.x](#6-migrating-from-v03x)
 7. [Troubleshooting](#7-troubleshooting)
+8. [Want true local polling? — sister integration](#8-want-true-local-polling--sister-integration)
 
 ---
 
@@ -173,3 +174,30 @@ For bug reports and feature requests, please open an issue on GitHub.
 > - Inverter model + `devcode` (visible on the device page)
 > - Whether `enable_websocket` / `direct_request_protocol` / `battery_virtual_enabled` are on
 > - Relevant log lines (enable debug logging via `logger:` → `custom_components.dess_monitor: debug` if needed)
+
+---
+
+## 8. Want true local polling? — sister integration
+
+This integration talks to your inverter **through the dessmonitor.com cloud** (REST + WebSocket). That works without extra hardware, but it depends on the cloud being reachable and on its rate limits.
+
+If you want to bypass the cloud entirely and poll the inverter **directly over the local network / serial link**, check out the companion project:
+
+### 👉 [home-assistant-dess-monitor-local](https://github.com/Antoxa1081/home-assistant-dess-monitor-local)
+
+A standalone Home Assistant integration that speaks the native inverter protocols (Axpert / PI18 / SMG2 Modbus / …) **locally**, with no dessmonitor.com account required.
+
+**Why you might want it:**
+
+- ⚡ **Lower latency** — sub-second updates instead of cloud polling cadence.
+- 🔒 **Fully offline** — works without internet, immune to cloud outages and rate limits (`err=3` / `err=6000` simply can't happen).
+- 💰 **No paid add-on needed** — push-style updates without `dessmonitor.com`'s "fast data" subscription.
+- 🔐 **Privacy** — your telemetry never leaves your LAN.
+- 🧰 **Same protocol stack** — shares the parsing / CRC / status-bit primitives with this integration, so canonical sensors line up.
+
+**What you need:** a wired connection to the inverter's RS-232 / RS-485 port (USB-serial adapter, ESP32 over TCP, or any setup that exposes the port to Home Assistant).
+
+> **Both integrations can coexist** — many users keep this cloud integration for remote access / mobile dashboards while running the local one for fast in-house automations. Just make sure to give the entities distinct device names if you do.
+
+For installation, supported devices, and wiring guides see the project's README:
+**https://github.com/Antoxa1081/home-assistant-dess-monitor-local**
